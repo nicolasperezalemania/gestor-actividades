@@ -1145,6 +1145,130 @@ dialog.modal::backdrop {
 }
 
 </style>
+
+  <!-- Librerías de lectura cliente para Excel (.xlsx, .xls), Word (.docx) y PDF (.pdf) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    }
+  </script>
+
+
+<script>
+// Motor de Extracción Inteligente para Excel, Word y PDF
+window.DocumentParser = {
+  // Extrae texto de un archivo PDF
+  async readPdf(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    let fullText = "";
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items.map(item => item.str).join(" ");
+      fullText += pageText + "\n";
+    }
+    return fullText;
+  },
+
+  // Extrae texto de un archivo Word (.docx)
+  async readWord(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({ arrayBuffer });
+    return result.value;
+  },
+
+  // Lee hojas de cálculo Excel (.xlsx, .xls)
+  async readExcel(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+    const firstSheetName = workbook.SheetNames[0];
+    const worksheet = workbook.Sheets[firstSheetName];
+    // Convertir a JSON
+    const json = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+    return json;
+  },
+
+  // Extractor heurístico de actividades y citas desde texto no estructurado (Word / PDF)
+  extractTasksFromText(text) {
+    const lines = text.split(/[\r\n]+/).map(l => l.trim()).filter(l => l.length > 5);
+    const tasks = [];
+    const dateRegex = /(\d{4}-\d{2}-\d{2}|\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})/;
+    const timeRegex = /(\d{1,2}:\d{2})/;
+
+    for (const line of lines) {
+      // Buscar fechas
+      const dateMatch = line.match(dateRegex);
+      const timeMatch = line.match(timeRegex);
+      
+      let dueDate = "";
+      if (dateMatch) {
+        const rawDate = dateMatch[1];
+        if (rawDate.includes("-") && rawDate.length === 10) {
+          dueDate = rawDate;
+        } else {
+          // Convertir DD/MM/YYYY a YYYY-MM-DD
+          const parts = rawDate.split(/[\/\-\.]/);
+          if (parts.length === 3) {
+            let day = parts[0].padStart(2, "0");
+            let month = parts[1].padStart(2, "0");
+            let year = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+            dueDate = `${year}-${month}-${day}`;
+          }
+        }
+      }
+
+      // Determinar tipo
+      let type = "actividad";
+      const lower = line.toLowerCase();
+      if (lower.includes("cita") || lower.includes("reunión") || lower.includes("reunion") || lower.includes("junta") || lower.includes("entrevista")) {
+        type = "cita";
+      } else if (lower.includes("responsabilidad") || lower.includes("meta") || lower.includes("entrega") || lower.includes("objetivo")) {
+        type = "responsabilidad";
+      }
+
+      // Determinar importancia
+      let importance = "media";
+      if (lower.includes("urgente") || lower.includes("critica") || lower.includes("crítica") || lower.includes("asap") || lower.includes("prioridad 1")) {
+        importance = "critica";
+      } else if (lower.includes("alta") || lower.includes("importante")) {
+        importance = "alta";
+      } else if (lower.includes("baja")) {
+        importance = "baja";
+      }
+
+      // Limpiar título de la línea
+      let title = line
+        .replace(dateRegex, "")
+        .replace(timeRegex, "")
+        .replace(/[\|•\-\*\#]/g, "")
+        .trim();
+
+      if (title.length > 60) {
+        title = title.substring(0, 57) + "...";
+      }
+
+      if (title.length >= 3) {
+        tasks.push({
+          title,
+          type,
+          importance,
+          due_date: dueDate,
+          start_time: timeMatch ? timeMatch[1] : null,
+          end_time: null,
+          location: lower.includes("oficina") ? "Oficina" : (lower.includes("zoom") ? "Zoom" : null),
+          description: line
+        });
+      }
+    }
+    return tasks;
+  }
+};
+</script>
+
 </head>
 <body>
   <div class="app-shell">
@@ -1463,7 +1587,8 @@ dialog.modal::backdrop {
       <div class="form-grid">
         <div class="form-field form-field-full">
           <label for="bulk-file-input">Cargar archivo (.csv o .json)</label>
-          <input type="file" id="bulk-file-input" accept=".csv,.json,.txt" />
+          <input type="file" id="bulk-file-input" accept=".csv,.json,.txt,.xlsx,.xls,.docx,.pdf" />
+          <small class="form-hint" style="display:block; margin-top:4px; color:#64748b;">Formatos soportados: <strong>Excel (.xlsx, .xls)</strong>, <strong>Word (.docx)</strong>, <strong>PDF (.pdf)</strong>, CSV y Texto.</small>
         </div>
 
         <div class="form-field form-field-full">
@@ -1795,25 +1920,45 @@ dialog.modal::backdrop {
       if (urlStr.includes('/api/tasks/bulk-preview') && method === 'POST') {
         const body = JSON.parse(options.body || '{}');
         const raw = body.content || '';
-        const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
-        const parsed = lines.map((line, idx) => {
-          const parts = line.split('|').map(p => p.trim());
-          return {
+        let parsed = [];
+        
+        // Si ya viene como lista preformateada (por Excel/Word/PDF)
+        if (body.parsed_tasks && Array.isArray(body.parsed_tasks)) {
+          parsed = body.parsed_tasks.map(t => ({
             valid: true,
-            title: parts[0] || `Actividad ${idx+1}`,
-            type: parts[1] || 'actividad',
-            importance: parts[2] || 'media',
-            due_date: parts[3] || '',
-            start_time: parts[4] || null,
-            end_time: parts[5] || null,
-            location: parts[6] || null
-          };
-        });
+            title: t.title || "Actividad sin título",
+            type: t.type || "actividad",
+            importance: t.importance || "media",
+            due_date: t.due_date || "",
+            start_time: t.start_time || null,
+            end_time: t.end_time || null,
+            location: t.location || null,
+            description: t.description || ""
+          }));
+        } else {
+          // Si es CSV o Texto
+          const lines = raw.split('
+').map(l => l.trim()).filter(Boolean);
+          parsed = lines.map((line, idx) => {
+            const parts = line.split(/[\|,]/).map(p => p.trim().replace(/^["']|["']$/g, ''));
+            return {
+              valid: true,
+              title: parts[0] || `Actividad ${idx+1}`,
+              type: parts[1] || 'actividad',
+              importance: parts[2] || 'media',
+              due_date: parts[3] || '',
+              start_time: parts[4] || null,
+              end_time: parts[5] || null,
+              location: parts[6] || null
+            };
+          });
+        }
         return new Response(JSON.stringify({
           valid_count: parsed.length,
           invalid_count: 0,
           tasks: parsed
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
       }
 
       // POST /api/tasks/bulk-create
@@ -3173,5 +3318,70 @@ init().catch((err) => {
 });
 
 </script>
+
+<script>
+// Conexión del selector de archivos para Excel, Word y PDF
+document.addEventListener("DOMContentLoaded", () => {
+  const fileInput = document.getElementById("bulk-file-input");
+  const contentArea = document.getElementById("bulk-content");
+  const autoSyncCheck = document.getElementById("bulk-auto-sync");
+
+  if (fileInput) {
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const name = file.name.toLowerCase();
+      try {
+        if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
+          const rows = await window.DocumentParser.readExcel(file);
+          // Convert rows into readable structured text
+          const lines = [];
+          window._importedTasks = [];
+          for (const r of rows) {
+            const title = r.titulo || r.Titulo || r.TITLE || r.nombre || r.actividad || r.Actividad || Object.values(r)[0] || "Actividad";
+            const type = (r.tipo || r.Tipo || "actividad").toLowerCase();
+            const importance = (r.importancia || r.Importancia || "media").toLowerCase();
+            const fecha = r.fecha || r.Fecha || r.due_date || "";
+            const hora = r.hora_inicio || r.hora || r.Hora || "";
+            const lugar = r.ubicacion || r.lugar || "";
+            lines.push(`${title} | ${type} | ${importance} | ${fecha} | ${hora} | | ${lugar}`);
+            window._importedTasks.push({
+              title: String(title),
+              type: String(type),
+              importance: String(importance),
+              due_date: String(fecha),
+              start_time: hora ? String(hora) : null,
+              location: lugar ? String(lugar) : null
+            });
+          }
+          if (contentArea) contentArea.value = lines.join("\n");
+          alert(`¡Excel leído con éxito! Se detectaron ${rows.length} actividades/citas.`);
+        } else if (name.endsWith(".docx")) {
+          const text = await window.DocumentParser.readWord(file);
+          const tasks = window.DocumentParser.extractTasksFromText(text);
+          window._importedTasks = tasks;
+          if (contentArea) {
+            contentArea.value = tasks.map(t => `${t.title} | ${t.type} | ${t.importance} | ${t.due_date} | ${t.start_time || ''}`).join("\n");
+          }
+          alert(`¡Documento Word leído con éxito! Se extrajeron ${tasks.length} actividades/citas.`);
+        } else if (name.endsWith(".pdf")) {
+          const text = await window.DocumentParser.readPdf(file);
+          const tasks = window.DocumentParser.extractTasksFromText(text);
+          window._importedTasks = tasks;
+          if (contentArea) {
+            contentArea.value = tasks.map(t => `${t.title} | ${t.type} | ${t.importance} | ${t.due_date} | ${t.start_time || ''}`).join("\n");
+          }
+          alert(`¡Documento PDF leído con éxito! Se extrajeron ${tasks.length} actividades/citas.`);
+        }
+      } catch (err) {
+        console.error("Error al leer archivo:", err);
+        alert("Error al procesar el archivo: " + err.message);
+      }
+    });
+  }
+});
+</script>
+
 </body>
 </html>
