@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor Demostrativo de Actividades, Citas y Responsabilidades</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white'%3E%E2%9C%93%3C/text%3E%3C/svg%3E" />
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --success: #16a34a;
+  --success-bg: #f0fdf4;
+  --success-border: #86efac;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --warning: #d97706;
+  --warning-bg: #fffbeb;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #16a34a);
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-menu-group {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.btn-secondary:hover {
+  background: #1e293b;
+}
+
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+}
+
+.btn-success:hover {
+  background: #15803d;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+.btn-outline {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-outline:hover {
+  background: var(--surface-muted);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.btn-icon:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+/* Google Calendar Status Banner */
+.calendar-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-banner.is-live {
+  border-left-color: var(--success);
+  background: var(--success-bg);
+}
+
+.calendar-banner.is-fallback {
+  border-left-color: var(--primary);
+  background: #f0f9ff;
+}
+
+.calendar-banner-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.calendar-banner.is-live .status-dot {
+  background: var(--success);
+}
+
+.calendar-banner-desc {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+/* KPI Dashboard */
+.kpi-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kpi-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-card-completed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.kpi-card-pending {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.kpi-card-today {
+  background: var(--warning-bg);
+  border-color: #fde68a;
+}
+
+.kpi-card-overdue {
+  background: var(--danger-bg);
+  border-color: #fecaca;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.kpi-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.kpi-progress-and-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #16a34a);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.breakdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.breakdown-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.breakdown-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.chip-neutral {
+  background: var(--surface-muted);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Controls & Filters */
+.controls-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.controls-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-pills,
+.view-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--surface-muted);
+  padding: 4px;
+  border-radius: var(--radius-md);
+}
+
+.pill-btn,
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pill-btn.is-active,
+.view-btn.is-active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.controls-filter-row {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(130px, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.field-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field-inline label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.field-inline input,
+.field-inline select,
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* List Toolbar & Batch Bar */
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.select-all-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.items-count-label {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.selected-count-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Tasks Container & Cards */
+.tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* F-06: Completado visible con paloma verde, SIN tachado */
+.task-card.is-completed {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  border-left-color: var(--success);
+  text-decoration: none;
+}
+
+.task-card.is-completed .task-title,
+.task-card.is-completed .task-description,
+.task-card.is-completed .task-meta {
+  text-decoration: none;
+}
+
+.task-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.task-select-wrap {
+  padding-top: 4px;
+}
+
+.task-select-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.check-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.check-toggle-btn:hover {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.check-toggle-btn.is-checked {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.task-description {
+  margin: 4px 0 6px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.task-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.badge-completed {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.badge-type {
+  background: #f1f5f9;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+/* Importance Badges */
+.chip-critica,
+.badge-imp-critica {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+.chip-alta,
+.badge-imp-alta {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fdba74;
+}
+
+.chip-media,
+.badge-imp-media {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+.chip-baja,
+.badge-imp-baja {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+/* Date Bucket Badges */
+.badge-bucket-vencida {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-bucket-hoy {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-bucket-manana {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.badge-bucket-esta_semana {
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.badge-bucket-proxima {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.badge-bucket-sin_fecha {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Calendar Sync Badges */
+.badge-sync-synced {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-sync-out_of_sync {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-sync-exported_ics,
+.badge-sync-opened_deeplink {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.badge-sync-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-sync-not_synced,
+.badge-sync-pending {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.task-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.task-calendar-actions,
+.task-crud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Split View (Hecho vs Por Hacer) */
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.split-column {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+}
+
+.split-column-done {
+  background: #f7fef9;
+  border-color: var(--success-border);
+}
+
+.split-column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.split-column-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.column-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+/* Agenda View */
+.agenda-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.agenda-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.agenda-group-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+
+/* Modals */
+dialog.modal {
+  border: none;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  background: var(--surface);
+  color: var(--text);
+}
+
+dialog.modal-wide {
+  width: min(860px, calc(100vw - 24px));
+}
+
+dialog.modal-sm {
+  width: min(440px, calc(100vw - 24px));
+}
+
+dialog.modal::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.modal-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field-full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.required {
+  color: var(--danger);
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox-inline input {
+  width: auto;
+}
+
+.cita-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--bg);
+}
+
+.cita-group.is-highlighted {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.cita-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cita-group-header small {
+  color: var(--primary);
+}
+
+.form-error {
+  background: var(--danger-bg);
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.form-success {
+  background: var(--success-bg);
+  color: #166534;
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Bulk Import */
+.bulk-format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.bulk-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bulk-preview-container {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  background: var(--bg);
+}
+
+.bulk-preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  max-height: 260px;
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.preview-table th,
+.preview-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview-table th {
+  background: var(--surface-muted);
+  position: sticky;
+  top: 0;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 380px;
+}
+
+.toast {
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-md);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast.toast-success {
+  background: #14532d;
+}
+
+.toast.toast-error {
+  background: #7f1d1d;
+}
+
+.toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toast-actions a,
+.toast-actions button {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.confirm-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .controls-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .split-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .form-grid,
+  .form-grid-3,
+  .controls-filter-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Print Report (F-09) */
+@media print {
+  body {
+    background: #ffffff;
+  }
+  .no-print,
+  dialog.modal {
+    display: none !important;
+  }
+  .app-shell {
+    max-width: 100%;
+    padding: 0;
+  }
+  .task-card,
+  .kpi-section {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Encabezado principal -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">✓</div>
+        <div>
+          <h1>Gestor Ejecutivo de Actividades</h1>
+          <p class="subtitle">Actividades, citas y responsabilidades clasificadas por fecha e importancia</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button type="button" id="btn-new-task" class="btn btn-primary">
+          + Nueva Actividad
+        </button>
+        <button type="button" id="btn-open-bulk" class="btn btn-secondary">
+          Subir Tareas / Fechas
+        </button>
+        <button type="button" id="btn-export-ics-all" class="btn btn-outline" title="Exportar actividades con fecha a archivo .ics">
+          📅 Exportar .ics
+        </button>
+        <div class="export-menu-group" role="group" aria-label="Exportar reporte de avance">
+          <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">Exportar CSV</button>
+          <button type="button" id="btn-export-json" class="btn btn-outline btn-sm">Exportar JSON</button>
+          <button type="button" id="btn-print-report" class="btn btn-outline btn-sm">Imprimir Reporte</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Banner de estado de Google Calendar (F-05) -->
+    <section id="calendar-status-banner" class="calendar-banner no-print" aria-live="polite">
+      <div class="calendar-banner-left">
+        <span id="calendar-status-dot" class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong id="calendar-status-title">Google Calendar: Verificando conexión...</strong>
+          <p id="calendar-status-desc" class="calendar-banner-desc"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tablero Demostrativo de Avance - KPIs (F-02) -->
+    <section id="kpi-dashboard" class="kpi-section" aria-label="Tablero demostrativo de avance">
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Total</span>
+          <strong id="kpi-total" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card kpi-card-completed">
+          <span class="kpi-label">Completadas ✓</span>
+          <strong id="kpi-completed" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card kpi-card-pending">
+          <span class="kpi-label">Pendientes</span>
+          <strong id="kpi-pending" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card kpi-card-today">
+          <span class="kpi-label">Para Hoy</span>
+          <strong id="kpi-today" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card kpi-card-overdue">
+          <span class="kpi-label">Vencidas</span>
+          <strong id="kpi-overdue" class="kpi-value">0</strong>
+        </article>
+      </div>
+
+      <div class="kpi-progress-and-breakdown">
+        <div class="progress-block">
+          <div class="progress-header">
+            <span>% Completado</span>
+            <strong id="kpi-rate-text">0%</strong>
+          </div>
+          <div
+            id="kpi-progress-bar"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Porcentaje de actividades completadas"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="kpi-progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="breakdown-group" aria-label="Desglose por importancia">
+            <span class="breakdown-title">Importancia:</span>
+            <span class="chip chip-critica">Crítica: <strong id="kpi-imp-critica">0</strong></span>
+            <span class="chip chip-alta">Alta: <strong id="kpi-imp-alta">0</strong></span>
+            <span class="chip chip-media">Media: <strong id="kpi-imp-media">0</strong></span>
+            <span class="chip chip-baja">Baja: <strong id="kpi-imp-baja">0</strong></span>
+          </div>
+          <div class="breakdown-group" aria-label="Desglose por tipo">
+            <span class="breakdown-title">Tipo:</span>
+            <span class="chip chip-neutral">Actividad: <strong id="kpi-type-actividad">0</strong></span>
+            <span class="chip chip-neutral">Cita: <strong id="kpi-type-cita">0</strong></span>
+            <span class="chip chip-neutral">Responsabilidad: <strong id="kpi-type-responsabilidad">0</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles de vista, estado, búsqueda y clasificador dual (F-04, F-07, F-08) -->
+    <section class="controls-section no-print" aria-label="Filtros y vistas">
+      <div class="controls-top-row">
+        <div class="status-pills" role="group" aria-label="Filtrar por estado">
+          <button type="button" class="pill-btn is-active" data-status="all" aria-pressed="true">Todas</button>
+          <button type="button" class="pill-btn" data-status="pending" aria-pressed="false">Pendientes</button>
+          <button type="button" class="pill-btn" data-status="completed" aria-pressed="false">Completadas ✓</button>
+        </div>
+
+        <div class="view-switcher" role="tablist" aria-label="Modo de visualización">
+          <button type="button" role="tab" class="view-btn is-active" data-view="list" aria-selected="true">
+            Lista Clasificada
+          </button>
+          <button type="button" role="tab" class="view-btn" data-view="split" aria-selected="false">
+            Hecho ✓ vs. Por Hacer
+          </button>
+          <button type="button" role="tab" class="view-btn" data-view="agenda" aria-selected="false">
+            Agenda por Fechas
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-filter-row">
+        <div class="field-inline field-search">
+          <label for="search-input">Búsqueda rápida</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Buscar por título, descripción o ubicación..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="field-inline">
+          <label for="filter-date-bucket">Fecha</label>
+          <select id="filter-date-bucket">
+            <option value="">Todas las fechas</option>
+            <option value="vencida">Vencidas</option>
+            <option value="hoy">Hoy</option>
+            <option value="manana">Mañana</option>
+            <option value="esta_semana">Esta Semana</option>
+            <option value="proxima">Próximas</option>
+            <option value="sin_fecha">Sin Fecha</option>
+          </select>
+        </div>
+
+        <div class="field-inline">
+          <label for="filter-importance">Importancia</label>
+          <select id="filter-importance">
+            <option value="">Todas</option>
+            <option value="critica">Crítica</option>
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+
+        <div class="field-inline">
+          <label for="filter-type">Tipo</label>
+          <select id="filter-type">
+            <option value="">Todos</option>
+            <option value="actividad">Actividad</option>
+            <option value="cita">Cita</option>
+            <option value="responsabilidad">Responsabilidad</option>
+          </select>
+        </div>
+
+        <div class="field-inline">
+          <label for="sort-order">Ordenar por</label>
+          <select id="sort-order">
+            <option value="importance_date">Importancia + Fecha</option>
+            <option value="date_importance">Fecha + Importancia</option>
+            <option value="created_desc">Más recientes</option>
+          </select>
+        </div>
+
+        <button type="button" id="btn-clear-filters" class="btn btn-outline btn-sm" hidden>
+          Limpiar filtros
+        </button>
+      </div>
+    </section>
+
+    <!-- Barra de selección y acciones en lote (F-08) -->
+    <section id="list-toolbar" class="list-toolbar no-print" aria-label="Acciones de selección">
+      <label class="select-all-label" for="select-all-checkbox">
+        <input type="checkbox" id="select-all-checkbox" />
+        <span>Seleccionar todo</span>
+      </label>
+      <span id="items-count-label" class="items-count-label">0 elementos mostrados</span>
+
+      <div id="batch-actions" class="batch-actions" hidden>
+        <span id="selected-count-badge" class="selected-count-badge">0 seleccionadas</span>
+        <button type="button" id="btn-batch-complete" class="btn btn-success btn-sm">Marcar con ✓</button>
+        <button type="button" id="btn-batch-ics" class="btn btn-outline btn-sm">Exportar .ics</button>
+        <button type="button" id="btn-batch-sync" class="btn btn-outline btn-sm">Sincronizar</button>
+        <button type="button" id="btn-batch-clear" class="btn btn-ghost btn-sm">Deseleccionar</button>
+      </div>
+    </section>
+
+    <!-- Contenedor principal de actividades -->
+    <main id="tasks-container" class="tasks-container" aria-live="polite">
+      <div class="empty-state">Cargando actividades...</div>
+    </main>
+  </div>
+
+  <!-- Modal Crear / Editar Actividad (F-01) -->
+  <dialog id="task-modal" class="modal" aria-labelledby="task-modal-title">
+    <form id="task-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="task-modal-title">Nueva Actividad</h2>
+        <button type="button" id="btn-close-task-modal" class="btn-icon" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <div id="task-form-error" class="form-error" role="alert" hidden></div>
+
+      <input type="hidden" id="task-id" />
+
+      <div class="form-grid">
+        <div class="form-field form-field-full">
+          <label for="task-title">Título <span class="required">*</span></label>
+          <input type="text" id="task-title" required placeholder="Ej. Reunión de seguimiento trimestral" />
+        </div>
+
+        <div class="form-field">
+          <label for="task-type">Tipo</label>
+          <select id="task-type">
+            <option value="actividad">Actividad</option>
+            <option value="cita">Cita</option>
+            <option value="responsabilidad">Responsabilidad</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="task-importance">Importancia</label>
+          <select id="task-importance">
+            <option value="critica">Crítica</option>
+            <option value="alta">Alta</option>
+            <option value="media" selected>Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="task-due-date">Fecha límite / Evento</label>
+          <input type="date" id="task-due-date" />
+        </div>
+
+        <div id="cita-highlight-group" class="cita-group form-field-full">
+          <div class="cita-group-header">
+            <span>Horario y ubicación</span>
+            <small id="cita-hint" hidden>Campos clave para Cita</small>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label for="task-start-time">Hora de inicio</label>
+              <input type="time" id="task-start-time" />
+            </div>
+            <div class="form-field">
+              <label for="task-end-time">Hora de fin</label>
+              <input type="time" id="task-end-time" />
+            </div>
+            <div class="form-field">
+              <label for="task-location">Ubicación / Enlace</label>
+              <input type="text" id="task-location" placeholder="Sala B / Meet / Oficina" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field form-field-full">
+          <label for="task-description">Descripción / Notas</label>
+          <textarea id="task-description" rows="3" placeholder="Detalles, acuerdos o entregables..."></textarea>
+        </div>
+
+        <div class="form-field form-field-full">
+          <label class="checkbox-inline" for="task-auto-sync">
+            <input type="checkbox" id="task-auto-sync" />
+            <span>Enviar a Google Calendar automáticamente</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-task" class="btn btn-outline">Cancelar</button>
+        <button type="submit" id="btn-save-task" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Carga Masiva (F-03) -->
+  <dialog id="bulk-modal" class="modal modal-wide" aria-labelledby="bulk-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="bulk-modal-title">Subir Tareas / Fechas (Carga Masiva)</h2>
+        <button type="button" id="btn-close-bulk-modal" class="btn-icon" aria-label="Cerrar carga masiva">✕</button>
+      </div>
+
+      <div id="bulk-error" class="form-error" role="alert" hidden></div>
+      <div id="bulk-summary" class="form-success" role="status" hidden></div>
+
+      <div class="bulk-format-bar">
+        <div class="status-pills" role="tablist" aria-label="Formato de carga masiva">
+          <button type="button" role="tab" class="pill-btn bulk-tab is-active" data-format="csv" aria-selected="true">CSV</button>
+          <button type="button" role="tab" class="pill-btn bulk-tab" data-format="json" aria-selected="false">JSON</button>
+          <button type="button" role="tab" class="pill-btn bulk-tab" data-format="text" aria-selected="false">Texto Rápido</button>
+        </div>
+
+        <button type="button" id="btn-download-csv-template" class="btn btn-outline btn-sm">
+          Descargar plantilla CSV
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field form-field-full">
+          <label for="bulk-file-input">Cargar archivo (.csv o .json)</label>
+          <input type="file" id="bulk-file-input" accept=".csv,.json,.txt" />
+        </div>
+
+        <div class="form-field form-field-full">
+          <label for="bulk-content">Contenido a importar</label>
+          <textarea
+            id="bulk-content"
+            rows="6"
+            placeholder="titulo,tipo,importancia,fecha,hora_inicio,hora_fin,ubicacion,descripcion"
+          ></textarea>
+        </div>
+
+        <div class="form-field form-field-full">
+          <label class="checkbox-inline" for="bulk-auto-sync">
+            <input type="checkbox" id="bulk-auto-sync" />
+            <span>Sincronizar fechas con Google Calendar automáticamente</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bulk-actions-row">
+        <button type="button" id="btn-bulk-preview" class="btn btn-secondary">Vista Previa</button>
+        <button type="button" id="btn-bulk-import" class="btn btn-primary">Confirmar Importación</button>
+      </div>
+
+      <div id="bulk-preview-container" class="bulk-preview-container" hidden>
+        <div class="bulk-preview-header">
+          <strong>Vista previa de filas</strong>
+          <span id="bulk-preview-counts"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Fila</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Importancia</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th>Estado</th>
+                <th>Observaciones</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-done-bulk" class="btn btn-outline">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Confirmación de Eliminación -->
+  <dialog id="confirm-modal" class="modal modal-sm" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirmar eliminación</h2>
+        <button type="button" id="btn-close-confirm" class="btn-icon" aria-label="Cerrar confirmación">✕</button>
+      </div>
+      <p id="confirm-modal-text" class="confirm-text">¿Deseas eliminar esta actividad permanentemente?</p>
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-confirm" class="btn btn-outline">Cancelar</button>
+        <button type="button" id="btn-accept-confirm" class="btn btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Región de notificaciones Toast -->
+  <div id="toast-container" class="toast-container no-print" aria-live="polite" aria-atomic="true"></div>
+
+  
+<script>
+// Mock API adapter for 100% Serverless / Browser execution (LocalStorage)
+(function() {
+  const STORAGE_KEY = 'gestor_actividades_data_v1';
+  
+  function getStored() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) return JSON.parse(data);
+    } catch(e) {}
+    // Initial sample demo data
+    const today = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    return [
+      {
+        id: 1,
+        title: "Revisión de métricas de trabajo",
+        type: "responsabilidad",
+        importance: "alta",
+        due_date: today,
+        start_time: "09:00",
+        end_time: "10:00",
+        location: "Oficina / Sala A",
+        description: "Monitorear KPIs y avances de responsabilidades",
+        completed: false,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: 2,
+        title: "Cita con dirección ejecutiva",
+        type: "cita",
+        importance: "critica",
+        due_date: tomorrow,
+        start_time: "16:00",
+        end_time: "17:00",
+        location: "Sala de Juntas",
+        description: "Plan de actividades y fechas para el nuevo ciclo",
+        completed: false,
+        created_at: new Date().toISOString()
+      }
+    ];
+  }
+
+  function saveStored(items) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function calculateKpis(items) {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const total = items.length;
+    const completed = items.filter(t => t.completed).length;
+    const pending = total - completed;
+    const due_today = items.filter(t => !t.completed && t.due_date === todayStr).length;
+    const overdue = items.filter(t => !t.completed && t.due_date && t.due_date < todayStr).length;
+    const completion_rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return {
+      total,
+      completed,
+      pending,
+      due_today,
+      overdue,
+      completion_rate,
+      by_importance: {
+        critica: items.filter(t => t.importance === 'critica').length,
+        alta: items.filter(t => t.importance === 'alta').length,
+        media: items.filter(t => t.importance === 'media').length,
+        baja: items.filter(t => t.importance === 'baja').length
+      },
+      by_type: {
+        actividad: items.filter(t => t.type === 'actividad').length,
+        cita: items.filter(t => t.type === 'cita').length,
+        responsabilidad: items.filter(t => t.type === 'responsabilidad').length
+      }
+    };
+  }
+
+  const originalFetch = window.fetch;
+  window.fetch = async function(url, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const urlStr = typeof url === 'string' ? url : url.url;
+
+    // Handle /api/tasks
+    if (urlStr.startsWith('/api/tasks')) {
+      const items = getStored();
+
+      // GET /api/tasks/kpis
+      if (urlStr.includes('/api/tasks/kpis')) {
+        return new Response(JSON.stringify(calculateKpis(items)), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // POST /api/tasks/bulk-preview
+      if (urlStr.includes('/api/tasks/bulk-preview') && method === 'POST') {
+        const body = JSON.parse(options.body || '{}');
+        const raw = body.content || '';
+        const lines = raw.split('\n').filter(l => l.trim().length > 0);
+        const parsed = lines.map((line, idx) => {
+          const parts = line.split('|').map(p => p.trim());
+          return {
+            valid: true,
+            title: parts[0] || `Tarea ${idx+1}`,
+            type: parts[1] || 'actividad',
+            importance: parts[2] || 'media',
+            due_date: parts[3] || '',
+            start_time: parts[4] || null,
+            end_time: parts[5] || null,
+            location: parts[6] || null
+          };
+        });
+        return new Response(JSON.stringify({
+          valid_count: parsed.length,
+          invalid_count: 0,
+          tasks: parsed
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      // POST /api/tasks/bulk-create
+      if (urlStr.includes('/api/tasks/bulk-create') && method === 'POST') {
+        const body = JSON.parse(options.body || '{}');
+        const toAdd = (body.tasks || []).map((t, i) => ({
+          ...t,
+          id: Date.now() + i,
+          completed: false,
+          created_at: new Date().toISOString()
+        }));
+        const newItems = [...items, ...toAdd];
+        saveStored(newItems);
+        return new Response(JSON.stringify({ created_count: toAdd.length }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // POST /api/tasks
+      if (method === 'POST') {
+        const body = JSON.parse(options.body || '{}');
+        const newTask = {
+          ...body,
+          id: Date.now(),
+          completed: false,
+          created_at: new Date().toISOString()
+        };
+        items.unshift(newTask);
+        saveStored(items);
+        return new Response(JSON.stringify(newTask), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // PATCH /api/tasks/:id/complete
+      const completeMatch = urlStr.match(/\/api\/tasks\/(\d+)\/complete/);
+      if (completeMatch && method === 'PATCH') {
+        const id = parseInt(completeMatch[1], 10);
+        const body = JSON.parse(options.body || '{}');
+        const idx = items.findIndex(t => t.id === id);
+        if (idx !== -1) {
+          items[idx].completed = body.completed ?? !items[idx].completed;
+          items[idx].completed_at = items[idx].completed ? new Date().toISOString() : null;
+          saveStored(items);
+          return new Response(JSON.stringify(items[idx]), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+      }
+
+      // DELETE /api/tasks/:id
+      const deleteMatch = urlStr.match(/\/api\/tasks\/(\d+)/);
+      if (deleteMatch && method === 'DELETE') {
+        const id = parseInt(deleteMatch[1], 10);
+        const filtered = items.filter(t => t.id !== id);
+        saveStored(filtered);
+        return new Response(JSON.stringify({ success: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // GET /api/tasks
+      if (method === 'GET') {
+        return new Response(JSON.stringify(items), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
+
+    // Handle /api/calendar
+    if (urlStr.startsWith('/api/calendar')) {
+      const items = getStored();
+      if (urlStr.includes('/sync-all')) {
+        return new Response(JSON.stringify({ synced: items.length, errors: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
+
+    return originalFetch(url, options);
+  };
+})();
+</script>
+
+<script type="module">
+const TYPE_LABELS = {
+  actividad: "Actividad",
+  cita: "Cita",
+  responsabilidad: "Responsabilidad",
+};
+
+const IMPORTANCE_LABELS = {
+  critica: "Crítica",
+  alta: "Alta",
+  media: "Media",
+  baja: "Baja",
+};
+
+const BUCKET_ORDER = [
+  "vencida",
+  "hoy",
+  "manana",
+  "esta_semana",
+  "proxima",
+  "sin_fecha",
+];
+
+const BUCKET_LABELS = {
+  vencida: "Vencidas",
+  hoy: "Hoy",
+  manana: "Mañana",
+  esta_semana: "Esta Semana",
+  proxima: "Próximas",
+  sin_fecha: "Sin Fecha",
+};
+
+const SYNC_STATUS_LABELS = {
+  synced: "Sincronizado ✓",
+  out_of_sync: "Desactualizado",
+  exported_ics: "Exportado .ics",
+  opened_deeplink: "Enlace abierto",
+  error: "Error",
+  not_synced: "Sin sincronizar",
+  pending: "Pendiente",
+};
+
+const BULK_PLACEHOLDERS = {
+  csv: "titulo,tipo,importancia,fecha,hora_inicio,hora_fin,ubicacion,descripcion\nRevisión semanal,cita,alta,2026-12-01,10:00,11:00,Sala A,Revisar avances",
+  json: '[\n  {\n    "title": "Entrega de reporte",\n    "type": "responsabilidad",\n    "importance": "critica",\n    "due_date": "2026-12-01"\n  }\n]',
+  text: "Revisión de presupuesto | responsabilidad | critica | 2026-12-01\nCita con dirección | cita | alta | 2026-12-02 | 09:30 | 10:30 | Sala A",
+};
+
+const state = {
+  items: [],
+  kpis: null,
+  calendarStatus: null,
+  view: "list",
+  bulkFormat: "csv",
+  selectedIds: new Set(),
+  togglingIds: new Set(),
+  pendingDeleteId: null,
+  filters: {
+    status: "all",
+    type: "",
+    importance: "",
+    date_bucket: "",
+    q: "",
+    sort: "importance_date",
+  },
+};
+
+const el = {
+  calendarBanner: document.getElementById("calendar-status-banner"),
+  calendarTitle: document.getElementById("calendar-status-title"),
+  calendarDesc: document.getElementById("calendar-status-desc"),
+  kpiTotal: document.getElementById("kpi-total"),
+  kpiCompleted: document.getElementById("kpi-completed"),
+  kpiPending: document.getElementById("kpi-pending"),
+  kpiToday: document.getElementById("kpi-today"),
+  kpiOverdue: document.getElementById("kpi-overdue"),
+  kpiRateText: document.getElementById("kpi-rate-text"),
+  kpiProgressBar: document.getElementById("kpi-progress-bar"),
+  kpiProgressFill: document.getElementById("kpi-progress-fill"),
+  kpiImpCritica: document.getElementById("kpi-imp-critica"),
+  kpiImpAlta: document.getElementById("kpi-imp-alta"),
+  kpiImpMedia: document.getElementById("kpi-imp-media"),
+  kpiImpBaja: document.getElementById("kpi-imp-baja"),
+  kpiTypeActividad: document.getElementById("kpi-type-actividad"),
+  kpiTypeCita: document.getElementById("kpi-type-cita"),
+  kpiTypeResponsabilidad: document.getElementById("kpi-type-responsabilidad"),
+  searchInput: document.getElementById("search-input"),
+  filterDateBucket: document.getElementById("filter-date-bucket"),
+  filterImportance: document.getElementById("filter-importance"),
+  filterType: document.getElementById("filter-type"),
+  sortOrder: document.getElementById("sort-order"),
+  btnClearFilters: document.getElementById("btn-clear-filters"),
+  selectAllCheckbox: document.getElementById("select-all-checkbox"),
+  itemsCountLabel: document.getElementById("items-count-label"),
+  batchActions: document.getElementById("batch-actions"),
+  selectedCountBadge: document.getElementById("selected-count-badge"),
+  tasksContainer: document.getElementById("tasks-container"),
+  taskModal: document.getElementById("task-modal"),
+  taskModalTitle: document.getElementById("task-modal-title"),
+  taskForm: document.getElementById("task-form"),
+  taskFormError: document.getElementById("task-form-error"),
+  taskId: document.getElementById("task-id"),
+  taskTitle: document.getElementById("task-title"),
+  taskType: document.getElementById("task-type"),
+  taskImportance: document.getElementById("task-importance"),
+  taskDueDate: document.getElementById("task-due-date"),
+  taskStartTime: document.getElementById("task-start-time"),
+  taskEndTime: document.getElementById("task-end-time"),
+  taskLocation: document.getElementById("task-location"),
+  taskDescription: document.getElementById("task-description"),
+  taskAutoSync: document.getElementById("task-auto-sync"),
+  citaHighlightGroup: document.getElementById("cita-highlight-group"),
+  citaHint: document.getElementById("cita-hint"),
+  bulkModal: document.getElementById("bulk-modal"),
+  bulkError: document.getElementById("bulk-error"),
+  bulkSummary: document.getElementById("bulk-summary"),
+  bulkFileInput: document.getElementById("bulk-file-input"),
+  bulkContent: document.getElementById("bulk-content"),
+  bulkAutoSync: document.getElementById("bulk-auto-sync"),
+  bulkPreviewContainer: document.getElementById("bulk-preview-container"),
+  bulkPreviewCounts: document.getElementById("bulk-preview-counts"),
+  bulkPreviewTbody: document.getElementById("bulk-preview-tbody"),
+  confirmModal: document.getElementById("confirm-modal"),
+  confirmModalText: document.getElementById("confirm-modal-text"),
+  toastContainer: document.getElementById("toast-container"),
+};
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function normalizeOptional(value) {
+  if (value === null || value === undefined) return null;
+  const trimmed = String(value).trim();
+  return trimmed ? trimmed : null;
+}
+
+function formatApiError(data, fallbackMsg = "Ocurrió un error al procesar la solicitud.") {
+  if (!data) return fallbackMsg;
+  if (typeof data.detail === "string") return data.detail;
+  if (Array.isArray(data.detail)) {
+    return data.detail
+      .map((err) => {
+        const loc = Array.isArray(err.loc) ? err.loc[err.loc.length - 1] : "";
+        const msg = err.msg || "Valor inválido";
+        return loc ? `${loc}: ${msg}` : msg;
+      })
+      .join(" | ");
+  }
+  if (typeof data.message === "string") return data.message;
+  return fallbackMsg;
+}
+
+async function apiFetch(url, options = {}) {
+  const response = await fetch(url, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    let errorData = null;
+    try {
+      errorData = await response.json();
+    } catch {
+      // Ignore non-JSON errors
+    }
+    throw new Error(formatApiError(errorData, `Error HTTP ${response.status}`));
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+  return response;
+}
+
+function isSafeHttpUrl(url) {
+  return typeof url === "string" && /^https?:\/\//i.test(url.trim());
+}
+
+function showToast(message, type = "info", actions = []) {
+  const toast = document.createElement("div");
+  toast.className = `toast ${type === "success" ? "toast-success" : type === "error" ? "toast-error" : ""}`;
+
+  const text = document.createElement("div");
+  text.textContent = message;
+  toast.appendChild(text);
+
+  if (actions.length > 0) {
+    const actionsWrap = document.createElement("div");
+    actionsWrap.className = "toast-actions";
+    for (const action of actions) {
+      if (action.href) {
+        if (!isSafeHttpUrl(action.href)) {
+          continue;
+        }
+        const a = document.createElement("a");
+        a.href = action.href.trim();
+        if (action.target) a.target = action.target;
+        if (action.rel) a.rel = action.rel;
+        if (action.download) a.download = action.download;
+        a.textContent = action.label;
+        actionsWrap.appendChild(a);
+      } else if (action.onClick) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = action.label;
+        btn.addEventListener("click", action.onClick);
+        actionsWrap.appendChild(btn);
+      }
+    }
+    toast.appendChild(actionsWrap);
+  }
+
+  el.toastContainer.appendChild(toast);
+  const timeout = actions.length > 0 ? 8000 : 4500;
+  setTimeout(() => {
+    toast.remove();
+  }, timeout);
+}
+
+function formatCompletedTimestamp(isoStr) {
+  if (!isoStr) return "";
+  try {
+    const date = new Date(isoStr);
+    return date.toLocaleString("es-MX", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  } catch {
+    return isoStr;
+  }
+}
+
+function buildFilterQueryParams() {
+  const params = new URLSearchParams();
+  params.set("status", state.filters.status || "all");
+  params.set("sort", state.filters.sort || "importance_date");
+  if (state.filters.type) params.set("type", state.filters.type);
+  if (state.filters.importance) params.set("importance", state.filters.importance);
+  if (state.filters.date_bucket) params.set("date_bucket", state.filters.date_bucket);
+  if (state.filters.q.trim()) params.set("q", state.filters.q.trim());
+  return params;
+}
+
+function updateClearFiltersVisibility() {
+  const hasFilter = Boolean(
+    state.filters.type ||
+      state.filters.importance ||
+      state.filters.date_bucket ||
+      state.filters.q.trim() ||
+      state.filters.status !== "all"
+  );
+  el.btnClearFilters.hidden = !hasFilter;
+}
+
+async function loadCalendarStatus() {
+  try {
+    const status = await apiFetch("/api/calendar/status");
+    state.calendarStatus = status;
+    el.calendarBanner.classList.remove("is-live", "is-fallback");
+
+    if (status.mode === "live") {
+      el.calendarBanner.classList.add("is-live");
+      el.calendarTitle.textContent = "Google Calendar: Conectado";
+      el.calendarDesc.textContent =
+        status.message || "Sincronización automática en vivo activa para actividades con fecha.";
+    } else {
+      el.calendarBanner.classList.add("is-fallback");
+      el.calendarTitle.textContent =
+        "Google Calendar: Modo Exportación Rápida (.ics / Enlace directo)";
+      el.calendarDesc.textContent =
+        "Sin configuración previa requerida: usa 'Agregar a Google Calendar' para abrir el evento en 1 clic o descarga el archivo .ics individual o por lote.";
+    }
+  } catch (err) {
+    el.calendarTitle.textContent = "Google Calendar: Estado no disponible";
+    el.calendarDesc.textContent = err.message;
+  }
+}
+
+function renderKPIs(kpis) {
+  if (!kpis) return;
+  state.kpis = kpis;
+
+  el.kpiTotal.textContent = String(kpis.total ?? 0);
+  el.kpiCompleted.textContent = String(kpis.completed ?? 0);
+  el.kpiPending.textContent = String(kpis.pending ?? 0);
+  el.kpiToday.textContent = String(kpis.due_today ?? 0);
+  el.kpiOverdue.textContent = String(kpis.overdue ?? 0);
+
+  const rate = Math.round(Number(kpis.completion_rate ?? 0));
+  el.kpiRateText.textContent = `${rate}%`;
+  el.kpiProgressFill.style.width = `${rate}%`;
+  el.kpiProgressBar.setAttribute("aria-valuenow", String(rate));
+
+  const imp = kpis.by_importance || {};
+  el.kpiImpCritica.textContent = String(imp.critica ?? 0);
+  el.kpiImpAlta.textContent = String(imp.alta ?? 0);
+  el.kpiImpMedia.textContent = String(imp.media ?? 0);
+  el.kpiImpBaja.textContent = String(imp.baja ?? 0);
+
+  const types = kpis.by_type || {};
+  el.kpiTypeActividad.textContent = String(types.actividad ?? 0);
+  el.kpiTypeCita.textContent = String(types.cita ?? 0);
+  el.kpiTypeResponsabilidad.textContent = String(types.responsabilidad ?? 0);
+}
+
+function updateSelectionUI() {
+  const visibleIds = new Set(state.items.map((item) => item.id));
+  for (const id of [...state.selectedIds]) {
+    if (!visibleIds.has(id)) {
+      state.selectedIds.delete(id);
+    }
+  }
+
+  const count = state.selectedIds.size;
+  el.batchActions.hidden = count === 0;
+  el.selectedCountBadge.textContent = `${count} seleccionada${count === 1 ? "" : "s"}`;
+
+  if (state.items.length === 0) {
+    el.selectAllCheckbox.checked = false;
+    el.selectAllCheckbox.indeterminate = false;
+  } else {
+    el.selectAllCheckbox.checked = count === state.items.length;
+    el.selectAllCheckbox.indeterminate = count > 0 && count < state.items.length;
+  }
+
+  el.itemsCountLabel.textContent = `${state.items.length} elemento${state.items.length === 1 ? "" : "s"} mostrado${state.items.length === 1 ? "" : "s"}`;
+}
+
+function renderTaskCard(item) {
+  const isCompleted = Boolean(item.completed);
+  const isSelected = state.selectedIds.has(item.id);
+  const syncStatus = item.calendar_sync?.status || "not_synced";
+  const syncLabel = SYNC_STATUS_LABELS[syncStatus] || syncStatus;
+  const typeLabel = TYPE_LABELS[item.type] || item.type;
+  const impLabel = IMPORTANCE_LABELS[item.importance] || item.importance;
+  const bucketLabel = BUCKET_LABELS[item.date_bucket] || item.date_bucket;
+
+  const scheduleParts = [];
+  if (item.due_date) {
+    scheduleParts.push(`📅 ${escapeHtml(item.due_date)}`);
+  } else {
+    scheduleParts.push("📅 Sin fecha");
+  }
+  if (item.start_time) {
+    const timeRange = item.end_time
+      ? `${item.start_time} – ${item.end_time}`
+      : item.start_time;
+    scheduleParts.push(`🕒 ${escapeHtml(timeRange)}`);
+  }
+  if (item.location) {
+    scheduleParts.push(`📍 ${escapeHtml(item.location)}`);
+  }
+  if (isCompleted && item.completed_at) {
+    scheduleParts.push(`✓ Completada: ${escapeHtml(formatCompletedTimestamp(item.completed_at))}`);
+  }
+
+  const calendarButtonsHtml = item.due_date
+    ? `
+      <div class="task-calendar-actions no-print">
+        <button type="button" class="btn btn-outline btn-sm" data-action="deeplink" data-id="${escapeHtml(item.id)}">
+          📅 Agregar a Google Calendar
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="ics" data-id="${escapeHtml(item.id)}">
+          📅 Descargar .ics
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="sync" data-id="${escapeHtml(item.id)}">
+          🔄 Sincronizar
+        </button>
+      </div>
+    `
+    : `<div class="task-calendar-actions no-print"><span class="subtitle">Agrega fecha para sincronizar con calendario</span></div>`;
+
+  return `
+    <article class="task-card ${isCompleted ? "is-completed" : ""}" data-task-id="${escapeHtml(item.id)}">
+      <div class="task-card-main">
+        <button
+          type="button"
+          class="check-toggle-btn ${isCompleted ? "is-checked" : ""}"
+          data-action="toggle"
+          data-id="${escapeHtml(item.id)}"
+          aria-pressed="${isCompleted ? "true" : "false"}"
+          aria-label="${isCompleted ? "Desmarcar como completada" : "Marcar con paloma"}: ${escapeHtml(item.title)}"
+          title="${isCompleted ? "Desmarcar completada" : "Marcar con ✓"}"
+        >
+          ✓
+        </button>
+
+        <div class="task-select-wrap no-print">
+          <input
+            type="checkbox"
+            class="task-select-checkbox"
+            data-action="select"
+            data-id="${escapeHtml(item.id)}"
+            aria-label="Seleccionar ${escapeHtml(item.title)}"
+            ${isSelected ? "checked" : ""}
+          />
+        </div>
+
+        <section class="task-body">
+          <header class="task-header-row">
+            <h3 class="task-title">${escapeHtml(item.title)}</h3>
+            <div class="task-badges">
+              ${isCompleted ? '<span class="badge badge-completed">Completada ✓</span>' : ""}
+              <span class="badge badge-type">${escapeHtml(typeLabel)}</span>
+              <span class="badge badge-imp-${escapeHtml(item.importance)}">${escapeHtml(impLabel)}</span>
+              <span class="badge badge-bucket-${escapeHtml(item.date_bucket)}">${escapeHtml(bucketLabel)}</span>
+              <span class="badge badge-sync-${escapeHtml(syncStatus)}">${escapeHtml(syncLabel)}</span>
+            </div>
+          </header>
+
+          ${item.description ? `<p class="task-description">${escapeHtml(item.description)}</p>` : ""}
+
+          <div class="task-meta">
+            ${scheduleParts.map((part) => `<span>${part}</span>`).join("")}
+          </div>
+        </section>
+      </div>
+
+      <div class="task-actions-row no-print">
+        ${calendarButtonsHtml}
+        <div class="task-crud-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${escapeHtml(item.id)}">
+            Editar
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderTasks() {
+  updateSelectionUI();
+
+  if (state.items.length === 0) {
+    el.tasksContainer.innerHTML = `
+      <div class="empty-state">
+        No hay actividades que coincidan con los filtros actuales.
+        Usa <strong>+ Nueva Actividad</strong> o <strong>Subir Tareas / Fechas</strong> para comenzar.
+      </div>
+    `;
+    return;
+  }
+
+  if (state.view === "split") {
+    const pendingItems = state.items.filter((item) => !item.completed);
+    const doneItems = state.items.filter((item) => item.completed);
+
+    el.tasksContainer.innerHTML = `
+      <div class="split-grid">
+        <section class="split-column" aria-label="Por Hacer">
+          <div class="split-column-header">
+            <h3>Por Hacer (Pendientes)</h3>
+            <span class="column-count">${pendingItems.length}</span>
+          </div>
+          <div class="task-list">
+            ${
+              pendingItems.length > 0
+                ? pendingItems.map(renderTaskCard).join("")
+                : '<div class="empty-state">Sin actividades pendientes en esta vista.</div>'
+            }
+          </div>
+        </section>
+
+        <section class="split-column split-column-done" aria-label="Hecho">
+          <div class="split-column-header">
+            <h3>Hecho ✓ (Completadas)</h3>
+            <span class="column-count">${doneItems.length}</span>
+          </div>
+          <div class="task-list">
+            ${
+              doneItems.length > 0
+                ? doneItems.map(renderTaskCard).join("")
+                : '<div class="empty-state">Aún no hay actividades completadas en esta vista.</div>'
+            }
+          </div>
+        </section>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.view === "agenda") {
+    const groupsHtml = BUCKET_ORDER.map((bucket) => {
+      const groupItems = state.items.filter((item) => item.date_bucket === bucket);
+      if (groupItems.length === 0) return "";
+      return `
+        <section class="agenda-group" data-bucket="${escapeHtml(bucket)}">
+          <div class="agenda-group-header">
+            <h3>${escapeHtml(BUCKET_LABELS[bucket])}</h3>
+            <span class="column-count">${groupItems.length}</span>
+          </div>
+          <div class="task-list">
+            ${groupItems.map(renderTaskCard).join("")}
+          </div>
+        </section>
+      `;
+    })
+      .filter(Boolean)
+      .join("");
+
+    el.tasksContainer.innerHTML = groupsHtml || '<div class="empty-state">Sin actividades.</div>';
+    return;
+  }
+
+  el.tasksContainer.innerHTML = `
+    <div class="task-list">
+      ${state.items.map(renderTaskCard).join("")}
+    </div>
+  `;
+}
+
+async function loadTasks() {
+  updateClearFiltersVisibility();
+  const params = buildFilterQueryParams();
+  const data = await apiFetch(`/api/tasks?${params.toString()}`);
+  state.items = data.items || [];
+  renderKPIs(data.kpis);
+  renderTasks();
+}
+
+function updateCitaHighlight() {
+  const isCita = el.taskType.value === "cita";
+  el.citaHighlightGroup.classList.toggle("is-highlighted", isCita);
+  el.citaHint.hidden = !isCita;
+}
+
+function openTaskModal(item = null) {
+  el.taskFormError.hidden = true;
+  el.taskFormError.textContent = "";
+
+  if (item) {
+    el.taskModalTitle.textContent = "Editar Actividad";
+    el.taskId.value = item.id;
+    el.taskTitle.value = item.title || "";
+    el.taskType.value = item.type || "actividad";
+    el.taskImportance.value = item.importance || "media";
+    el.taskDueDate.value = item.due_date || "";
+    el.taskStartTime.value = item.start_time || "";
+    el.taskEndTime.value = item.end_time || "";
+    el.taskLocation.value = item.location || "";
+    el.taskDescription.value = item.description || "";
+    el.taskAutoSync.checked = Boolean(item.calendar_sync?.auto_sync);
+    el.taskAutoSync.disabled = true;
+  } else {
+    el.taskModalTitle.textContent = "Nueva Actividad";
+    el.taskForm.reset();
+    el.taskId.value = "";
+    el.taskType.value = "actividad";
+    el.taskImportance.value = "media";
+    el.taskAutoSync.disabled = false;
+  }
+
+  updateCitaHighlight();
+  el.taskModal.showModal();
+  el.taskTitle.focus();
+}
+
+async function handleTaskFormSubmit(event) {
+  event.preventDefault();
+  el.taskFormError.hidden = true;
+
+  const title = el.taskTitle.value.trim();
+  if (!title) {
+    el.taskFormError.textContent = "El título es obligatorio.";
+    el.taskFormError.hidden = false;
+    return;
+  }
+
+  const editingId = el.taskId.value.trim();
+  const basePayload = {
+    title,
+    type: el.taskType.value,
+    importance: el.taskImportance.value,
+    due_date: normalizeOptional(el.taskDueDate.value),
+    start_time: normalizeOptional(el.taskStartTime.value),
+    end_time: normalizeOptional(el.taskEndTime.value),
+    location: normalizeOptional(el.taskLocation.value),
+    description: normalizeOptional(el.taskDescription.value),
+  };
+
+  try {
+    if (editingId) {
+      await apiFetch(`/api/tasks/${encodeURIComponent(editingId)}`, {
+        method: "PATCH",
+        body: JSON.stringify(basePayload),
+      });
+      showToast("Actividad actualizada correctamente.", "success");
+    } else {
+      await apiFetch("/api/tasks", {
+        method: "POST",
+        body: JSON.stringify({
+          ...basePayload,
+          auto_sync: el.taskAutoSync.checked,
+        }),
+      });
+      showToast("Actividad creada correctamente.", "success");
+    }
+
+    el.taskModal.close();
+    await loadTasks();
+  } catch (err) {
+    el.taskFormError.textContent = err.message;
+    el.taskFormError.hidden = false;
+  }
+}
+
+async function handleToggleTask(taskId) {
+  if (state.togglingIds.has(taskId)) {
+    return;
+  }
+  state.togglingIds.add(taskId);
+  const toggleButtons = document.querySelectorAll(
+    `button[data-action="toggle"][data-id="${CSS.escape(taskId)}"]`
+  );
+  toggleButtons.forEach((btn) => {
+    btn.disabled = true;
+  });
+
+  try {
+    const res = await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}/toggle`, {
+      method: "POST",
+    });
+    const updatedItem = res.item;
+    const idx = state.items.findIndex((i) => i.id === taskId);
+    if (idx !== -1) {
+      if (state.filters.status === "pending" && updatedItem.completed) {
+        state.items.splice(idx, 1);
+      } else if (state.filters.status === "completed" && !updatedItem.completed) {
+        state.items.splice(idx, 1);
+      } else {
+        state.items[idx] = updatedItem;
+      }
+    }
+    renderKPIs(res.kpis);
+    renderTasks();
+    showToast(
+      updatedItem.completed
+        ? "Actividad marcada con ✓ (Completada)."
+        : "Actividad marcada como pendiente.",
+      "success"
+    );
+  } catch (err) {
+    showToast(err.message, "error");
+  } finally {
+    state.togglingIds.delete(taskId);
+    document
+      .querySelectorAll(`button[data-action="toggle"][data-id="${CSS.escape(taskId)}"]`)
+      .forEach((btn) => {
+        btn.disabled = false;
+      });
+  }
+}
+
+function openDeleteConfirm(taskId) {
+  const item = state.items.find((i) => i.id === taskId);
+  state.pendingDeleteId = taskId;
+  el.confirmModalText.textContent = item
+    ? `¿Deseas eliminar "${item.title}" permanentemente?`
+    : "¿Deseas eliminar esta actividad permanentemente?";
+  el.confirmModal.showModal();
+}
+
+async function confirmDeleteTask() {
+  if (!state.pendingDeleteId) return;
+  const taskId = state.pendingDeleteId;
+  try {
+    await apiFetch(`/api/tasks/${encodeURIComponent(taskId)}`, {
+      method: "DELETE",
+    });
+    state.selectedIds.delete(taskId);
+    state.pendingDeleteId = null;
+    el.confirmModal.close();
+    showToast("Actividad eliminada.", "success");
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function triggerDownload(url, options = {}, defaultFilename = "descarga") {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    let errorData = null;
+    try {
+      errorData = await response.json();
+    } catch {
+      // Ignore
+    }
+    throw new Error(formatApiError(errorData, `Error HTTP ${response.status}`));
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") || "";
+  const match = disposition.match(/filename="?([^"]+)"?/i);
+  const filename = match ? match[1] : defaultFilename;
+
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+async function handleCalendarDeeplink(taskId) {
+  try {
+    const res = await apiFetch(`/api/calendar/deeplink/${encodeURIComponent(taskId)}`);
+    if (!isSafeHttpUrl(res.url)) {
+      throw new Error("URL de calendario inválida.");
+    }
+    const popup = window.open(res.url.trim(), "_blank", "noopener,noreferrer");
+    if (!popup) {
+      showToast(
+        "El navegador bloqueó la ventana emergente. Usa este enlace directo:",
+        "info",
+        [
+          {
+            label: "Abrir Google Calendar",
+            href: res.url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+        ]
+      );
+    } else {
+      showToast("Enlace de Google Calendar abierto en nueva pestaña.", "success");
+    }
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function handleCalendarIcsSingle(taskId) {
+  try {
+    await triggerDownload(
+      `/api/calendar/ics/${encodeURIComponent(taskId)}`,
+      {},
+      `actividad_${taskId}.ics`
+    );
+    showToast("Archivo .ics descargado.", "success");
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function handleCalendarSyncSingle(taskId) {
+  try {
+    const res = await apiFetch(`/api/calendar/sync/${encodeURIComponent(taskId)}`, {
+      method: "POST",
+    });
+
+    if (res.mode === "fallback") {
+      showToast(res.message || "Modo exportación rápida activo.", "info", [
+        {
+          label: "Abrir Google Calendar",
+          href: res.deeplink_url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+        {
+          label: "Descargar .ics",
+          onClick: () => handleCalendarIcsSingle(taskId),
+        },
+      ]);
+    } else if (res.synced) {
+      showToast(res.message || "Sincronizado con Google Calendar.", "success");
+    } else {
+      showToast(res.message || "No se pudo sincronizar.", "error");
+    }
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function handleExportIcsBatch(ids = null) {
+  try {
+    const body = ids && ids.length > 0 ? { ids } : {};
+    await triggerDownload(
+      "/api/calendar/ics/batch",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+      "actividades_calendario.ics"
+    );
+    showToast("Archivo .ics grupal descargado.", "success");
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function handleBatchComplete() {
+  const ids = [...state.selectedIds];
+  if (ids.length === 0) return;
+  try {
+    const res = await apiFetch("/api/tasks/batch-complete", {
+      method: "POST",
+      body: JSON.stringify({ ids, completed: true }),
+    });
+    renderKPIs(res.kpis);
+    state.selectedIds.clear();
+    showToast(
+      `${res.updated.length} actividad(es) marcada(s) con ✓.`,
+      "success"
+    );
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function handleBatchSync() {
+  const ids = [...state.selectedIds];
+  if (ids.length === 0) return;
+  try {
+    const res = await apiFetch("/api/calendar/sync/batch", {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+    });
+    if (res.mode === "fallback") {
+      showToast(
+        `Modo exportación rápida: ${res.dated_count} actividad(es) con fecha listas para exportar a .ics.`,
+        "info",
+        [
+          {
+            label: "Descargar .ics del lote",
+            onClick: () => handleExportIcsBatch(ids),
+          },
+        ]
+      );
+    } else {
+      showToast(
+        `Sincronizadas: ${res.synced_count} de ${res.dated_count} con fecha.`,
+        res.error_count > 0 ? "error" : "success"
+      );
+    }
+    await loadTasks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+function handleExportTasks(format) {
+  const params = buildFilterQueryParams();
+  params.set("format", format);
+  triggerDownload(`/api/tasks/export?${params.toString()}`, {}, `reporte_actividades.${format}`)
+    .then(() => showToast(`Reporte ${format.toUpperCase()} descargado.`, "success"))
+    .catch((err) => showToast(err.message, "error"));
+}
+
+/* Carga Masiva (F-03) */
+function openBulkModal() {
+  el.bulkError.hidden = true;
+  el.bulkSummary.hidden = true;
+  el.bulkPreviewContainer.hidden = true;
+  el.bulkPreviewTbody.innerHTML = "";
+  el.bulkContent.placeholder = BULK_PLACEHOLDERS[state.bulkFormat];
+  el.bulkModal.showModal();
+}
+
+function setBulkFormat(format) {
+  state.bulkFormat = format;
+  document.querySelectorAll(".bulk-tab").forEach((btn) => {
+    const active = btn.dataset.format === format;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  el.bulkContent.placeholder = BULK_PLACEHOLDERS[format];
+}
+
+function downloadCsvTemplate() {
+  const csvContent =
+    "\uFEFFtitulo,tipo,importancia,fecha,hora_inicio,hora_fin,ubicacion,descripcion\n" +
+    "Presentación de resultados,actividad,alta,2026-12-01,10:00,11:00,Sala Ejecutiva,Preparar láminas de KPIs\n" +
+    "Cita con cliente clave,cita,critica,2026-12-02,16:00,17:00,Oficina Central,Revisar contrato anual\n";
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "plantilla_actividades.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function handleBulkPreview() {
+  el.bulkError.hidden = true;
+  el.bulkSummary.hidden = true;
+  const content = el.bulkContent.value;
+
+  try {
+    const res = await apiFetch("/api/tasks/bulk-preview", {
+      method: "POST",
+      body: JSON.stringify({
+        format: state.bulkFormat,
+        content,
+        auto_sync: el.bulkAutoSync.checked,
+      }),
+    });
+
+    el.bulkPreviewCounts.textContent = `Válidas: ${res.valid_count} | Con error: ${res.invalid_count}`;
+    el.bulkPreviewTbody.innerHTML = (res.rows || [])
+      .map((row) => {
+        const parsed = row.item || {};
+        const raw = typeof row.raw === "object" && row.raw !== null ? row.raw : {};
+        const title = parsed.title || raw.title || raw.titulo || "—";
+        const type = parsed.type || raw.type || raw.tipo || "—";
+        const imp = parsed.importance || raw.importance || raw.importancia || "—";
+        const dueDate = parsed.due_date || raw.due_date || raw.fecha || "—";
+        const timeText = parsed.start_time
+          ? `${parsed.start_time}${parsed.end_time ? ` - ${parsed.end_time}` : ""}`
+          : "—";
+        const statusBadge = row.valid
+          ? '<span class="badge badge-completed">Válida</span>'
+          : '<span class="badge badge-imp-critica">Error</span>';
+        const errorsText =
+          row.errors && row.errors.length > 0 ? escapeHtml(row.errors.join("; ")) : "Lista para importar";
+
+        return `
+          <tr>
+            <td>${row.row_number}</td>
+            <td>${escapeHtml(title)}</td>
+            <td>${escapeHtml(type)}</td>
+            <td>${escapeHtml(imp)}</td>
+            <td>${escapeHtml(dueDate)}</td>
+            <td>${escapeHtml(timeText)}</td>
+            <td>${statusBadge}</td>
+            <td>${errorsText}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    el.bulkPreviewContainer.hidden = false;
+  } catch (err) {
+    el.bulkError.textContent = err.message;
+    el.bulkError.hidden = false;
+  }
+}
+
+async function handleBulkImport() {
+  el.bulkError.hidden = true;
+  el.bulkSummary.hidden = true;
+  const content = el.bulkContent.value;
+
+  try {
+    const res = await apiFetch("/api/tasks/bulk-import", {
+      method: "POST",
+      body: JSON.stringify({
+        format: state.bulkFormat,
+        content,
+        auto_sync: el.bulkAutoSync.checked,
+      }),
+    });
+
+    const createdCount = (res.created || []).length;
+    const skippedCount = (res.skipped || []).length;
+    el.bulkSummary.textContent = `Importación completada: ${createdCount} creada(s), ${skippedCount} omitida(s).`;
+    el.bulkSummary.hidden = false;
+
+    if (res.kpis) renderKPIs(res.kpis);
+    await loadTasks();
+    showToast(`Se importaron ${createdCount} actividad(es).`, "success");
+  } catch (err) {
+    el.bulkError.textContent = err.message;
+    el.bulkError.hidden = false;
+  }
+}
+
+function bindEvents() {
+  document.getElementById("btn-new-task").addEventListener("click", () => openTaskModal());
+  document.getElementById("btn-close-task-modal").addEventListener("click", () => el.taskModal.close());
+  document.getElementById("btn-cancel-task").addEventListener("click", () => el.taskModal.close());
+  el.taskType.addEventListener("change", updateCitaHighlight);
+  el.taskForm.addEventListener("submit", handleTaskFormSubmit);
+
+  document.getElementById("btn-open-bulk").addEventListener("click", openBulkModal);
+  document.getElementById("btn-close-bulk-modal").addEventListener("click", () => el.bulkModal.close());
+  document.getElementById("btn-done-bulk").addEventListener("click", () => el.bulkModal.close());
+  document.getElementById("btn-download-csv-template").addEventListener("click", downloadCsvTemplate);
+  document.getElementById("btn-bulk-preview").addEventListener("click", handleBulkPreview);
+  document.getElementById("btn-bulk-import").addEventListener("click", handleBulkImport);
+
+  document.querySelectorAll(".bulk-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setBulkFormat(btn.dataset.format));
+  });
+
+  el.bulkFileInput.addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.name.toLowerCase().endsWith(".json")) {
+      setBulkFormat("json");
+    } else if (file.name.toLowerCase().endsWith(".csv")) {
+      setBulkFormat("csv");
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      el.bulkContent.value = String(reader.result || "");
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  document.getElementById("btn-close-confirm").addEventListener("click", () => el.confirmModal.close());
+  document.getElementById("btn-cancel-confirm").addEventListener("click", () => el.confirmModal.close());
+  document.getElementById("btn-accept-confirm").addEventListener("click", confirmDeleteTask);
+
+  document.getElementById("btn-export-ics-all").addEventListener("click", () => handleExportIcsBatch(null));
+  document.getElementById("btn-export-csv").addEventListener("click", () => handleExportTasks("csv"));
+  document.getElementById("btn-export-json").addEventListener("click", () => handleExportTasks("json"));
+  document.getElementById("btn-print-report").addEventListener("click", () => window.print());
+
+  document.querySelectorAll(".status-pills [data-status]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      state.filters.status = btn.dataset.status;
+      document.querySelectorAll(".status-pills [data-status]").forEach((b) => {
+        const active = b.dataset.status === state.filters.status;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      await loadTasks();
+    });
+  });
+
+  document.querySelectorAll(".view-switcher [data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.view = btn.dataset.view;
+      document.querySelectorAll(".view-switcher [data-view]").forEach((b) => {
+        const active = b.dataset.view === state.view;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderTasks();
+    });
+  });
+
+  let searchTimer = null;
+  el.searchInput.addEventListener("input", () => {
+    state.filters.q = el.searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      loadTasks().catch((err) => showToast(err.message, "error"));
+    }, 180);
+  });
+
+  el.filterDateBucket.addEventListener("change", () => {
+    state.filters.date_bucket = el.filterDateBucket.value;
+    loadTasks().catch((err) => showToast(err.message, "error"));
+  });
+
+  el.filterImportance.addEventListener("change", () => {
+    state.filters.importance = el.filterImportance.value;
+    loadTasks().catch((err) => showToast(err.message, "error"));
+  });
+
+  el.filterType.addEventListener("change", () => {
+    state.filters.type = el.filterType.value;
+    loadTasks().catch((err) => showToast(err.message, "error"));
+  });
+
+  el.sortOrder.addEventListener("change", () => {
+    state.filters.sort = el.sortOrder.value;
+    loadTasks().catch((err) => showToast(err.message, "error"));
+  });
+
+  el.btnClearFilters.addEventListener("click", () => {
+    state.filters = {
+      status: "all",
+      type: "",
+      importance: "",
+      date_bucket: "",
+      q: "",
+      sort: "importance_date",
+    };
+    el.searchInput.value = "";
+    el.filterDateBucket.value = "";
+    el.filterImportance.value = "";
+    el.filterType.value = "";
+    el.sortOrder.value = "importance_date";
+    document.querySelectorAll(".status-pills [data-status]").forEach((b) => {
+      const active = b.dataset.status === "all";
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    loadTasks().catch((err) => showToast(err.message, "error"));
+  });
+
+  el.selectAllCheckbox.addEventListener("change", () => {
+    if (el.selectAllCheckbox.checked) {
+      state.items.forEach((item) => state.selectedIds.add(item.id));
+    } else {
+      state.selectedIds.clear();
+    }
+    renderTasks();
+  });
+
+  document.getElementById("btn-batch-complete").addEventListener("click", handleBatchComplete);
+  document.getElementById("btn-batch-ics").addEventListener("click", () =>
+    handleExportIcsBatch([...state.selectedIds])
+  );
+  document.getElementById("btn-batch-sync").addEventListener("click", handleBatchSync);
+  document.getElementById("btn-batch-clear").addEventListener("click", () => {
+    state.selectedIds.clear();
+    renderTasks();
+  });
+
+  el.tasksContainer.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.dataset.action;
+    const id = target.dataset.id;
+    if (!id) return;
+
+    if (action === "toggle") {
+      handleToggleTask(id);
+    } else if (action === "edit") {
+      const item = state.items.find((i) => i.id === id);
+      if (item) openTaskModal(item);
+    } else if (action === "delete") {
+      openDeleteConfirm(id);
+    } else if (action === "deeplink") {
+      handleCalendarDeeplink(id);
+    } else if (action === "ics") {
+      handleCalendarIcsSingle(id);
+    } else if (action === "sync") {
+      handleCalendarSyncSingle(id);
+    }
+  });
+
+  el.tasksContainer.addEventListener("change", (event) => {
+    const checkbox = event.target.closest("[data-action='select']");
+    if (!checkbox) return;
+    const id = checkbox.dataset.id;
+    if (checkbox.checked) {
+      state.selectedIds.add(id);
+    } else {
+      state.selectedIds.delete(id);
+    }
+    updateSelectionUI();
+  });
+}
+
+async function init() {
+  bindEvents();
+  await Promise.all([loadCalendarStatus(), loadTasks()]);
+}
+
+init().catch((err) => {
+  showToast(`Error al inicializar: ${err.message}`, "error");
+});
+
+</script>
+</body>
+</html>
