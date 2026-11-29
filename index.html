@@ -1538,50 +1538,85 @@ dialog.modal::backdrop {
 
   
 <script>
-// Mock API adapter for 100% Serverless / Browser execution (LocalStorage)
+/**
+ * Motor Autónomo en el Navegador para Gestor de Actividades y Citas
+ * Persistencia en localStorage + Generador .ics + Enlaces de Google Calendar
+ */
 (function() {
-  const STORAGE_KEY = 'gestor_actividades_data_v1';
+  const STORAGE_KEY = 'gestor_actividades_data_v3';
   
-  function getStored() {
-    try {
-      const data = localStorage.getItem(STORAGE_KEY);
-      if (data) return JSON.parse(data);
-    } catch(e) {}
-    // Initial sample demo data
-    const today = new Date().toISOString().split('T')[0];
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-    return [
-      {
-        id: 1,
-        title: "Revisión de métricas de trabajo",
-        type: "responsabilidad",
-        importance: "alta",
-        due_date: today,
-        start_time: "09:00",
-        end_time: "10:00",
-        location: "Oficina / Sala A",
-        description: "Monitorear KPIs y avances de responsabilidades",
-        completed: false,
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 2,
-        title: "Cita con dirección ejecutiva",
-        type: "cita",
-        importance: "critica",
-        due_date: tomorrow,
-        start_time: "16:00",
-        end_time: "17:00",
-        location: "Sala de Juntas",
-        description: "Plan de actividades y fechas para el nuevo ciclo",
-        completed: false,
-        created_at: new Date().toISOString()
-      }
-    ];
+  function calculateBucket(dueDateStr) {
+    if (!dueDateStr) return "sin_fecha";
+    const now = new Date();
+    const todayStr = now.toISOString().split("T")[0];
+    const tomorrow = new Date(now.getTime() + 86400000).toISOString().split("T")[0];
+    
+    const dayOfWeek = now.getDay();
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+    const endOfWeekStr = endOfWeek.toISOString().split("T")[0];
+
+    if (dueDateStr < todayStr) return "vencidas";
+    if (dueDateStr === todayStr) return "hoy";
+    if (dueDateStr === tomorrow) return "manana";
+    if (dueDateStr <= endOfWeekStr) return "esta_semana";
+    return "proximas";
   }
 
-  function saveStored(items) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  function getStoredTasks() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) {
+        const parsed = JSON.parse(data);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch(e) {}
+    
+    const todayStr = new Date().toISOString().split("T")[0];
+    const tomorrowStr = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+    
+    const initial = [
+      {
+        id: "1",
+        title: "Revisión de actividades y plan de trabajo",
+        type: "responsabilidad",
+        importance: "alta",
+        due_date: todayStr,
+        start_time: "09:00",
+        end_time: "10:00",
+        location: "Oficina principal",
+        description: "Revisar prioridades, actividades diarias y entregas pendientes",
+        completed: false,
+        completed_at: null,
+        created_at: new Date().toISOString(),
+        date_bucket: calculateBucket(todayStr),
+        calendar_sync: { status: "not_synced", auto_sync: false }
+      },
+      {
+        id: "2",
+        title: "Cita con el equipo de dirección",
+        type: "cita",
+        importance: "critica",
+        due_date: tomorrowStr,
+        start_time: "15:30",
+        end_time: "16:30",
+        location: "Sala de juntas / Virtual",
+        description: "Seguimiento de citas, compromisos laborales y objetivos",
+        completed: false,
+        completed_at: null,
+        created_at: new Date().toISOString(),
+        date_bucket: calculateBucket(tomorrowStr),
+        calendar_sync: { status: "not_synced", auto_sync: false }
+      }
+    ];
+    saveStoredTasks(initial);
+    return initial;
+  }
+
+  function saveStoredTasks(tasks) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
   }
 
   function calculateKpis(items) {
@@ -1613,33 +1648,159 @@ dialog.modal::backdrop {
     };
   }
 
+  function createGoogleCalendarUrl(task) {
+    const title = (task.completed ? "✓ " : "") + task.title;
+    let dates = "";
+    if (task.due_date) {
+      const cleanDate = task.due_date.replace(/-/g, "");
+      if (task.start_time) {
+        const startClean = task.start_time.replace(/:/g, "") + "00";
+        const endClean = (task.end_time || task.start_time).replace(/:/g, "") + "00";
+        dates = `${cleanDate}T${startClean}/${cleanDate}T${endClean}`;
+      } else {
+        const nextDay = new Date(new Date(task.due_date).getTime() + 86400000).toISOString().split("T")[0].replace(/-/g, "");
+        dates = `${cleanDate}/${nextDay}`;
+      }
+    }
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      details: task.description || `Actividad: ${task.title} (Importancia: ${task.importance})`,
+      location: task.location || ""
+    });
+    if (dates) params.set("dates", dates);
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  }
+
+  function createIcsString(taskOrTasks) {
+    const tasks = Array.isArray(taskOrTasks) ? taskOrTasks : [taskOrTasks];
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Gestor Actividades//ES"
+    ];
+    for (const t of tasks) {
+      if (!t.due_date) continue;
+      const cleanDate = t.due_date.replace(/-/g, "");
+      let dtstart = `VALUE=DATE:${cleanDate}`;
+      let dtend = `VALUE=DATE:${cleanDate}`;
+      if (t.start_time) {
+        dtstart = `${cleanDate}T${t.start_time.replace(/:/g, "")}00`;
+        const endT = (t.end_time || t.start_time).replace(/:/g, "") + "00";
+        dtend = `${cleanDate}T${endT}`;
+      }
+      lines.push("BEGIN:VEVENT");
+      lines.push(`UID:task-${t.id}@gestor`);
+      lines.push(`SUMMARY:${(t.completed ? "✓ " : "") + t.title}`);
+      lines.push(`DTSTART;${dtstart}`);
+      lines.push(`DTEND;${dtend}`);
+      if (t.location) lines.push(`LOCATION:${t.location}`);
+      if (t.description) lines.push(`DESCRIPTION:${t.description}`);
+      lines.push("END:VEVENT");
+    }
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  }
+
   const originalFetch = window.fetch;
   window.fetch = async function(url, options = {}) {
     const method = (options.method || 'GET').toUpperCase();
     const urlStr = typeof url === 'string' ? url : url.url;
 
-    // Handle /api/tasks
-    if (urlStr.startsWith('/api/tasks')) {
-      const items = getStored();
+    // ==========================================
+    // Rutas de tareas /api/tasks
+    // ==========================================
+    if (urlStr.includes('/api/tasks')) {
+      let tasks = getStoredTasks();
 
       // GET /api/tasks/kpis
       if (urlStr.includes('/api/tasks/kpis')) {
-        return new Response(JSON.stringify(calculateKpis(items)), {
+        return new Response(JSON.stringify(calculateKpis(tasks)), {
           status: 200,
           headers: { 'Content-Type': 'application/json' }
         });
+      }
+
+      // POST /api/tasks/export
+      if (urlStr.includes('/api/tasks/export')) {
+        const format = urlStr.includes('format=json') ? 'json' : 'csv';
+        if (format === 'json') {
+          return new Response(JSON.stringify(tasks, null, 2), {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'Content-Disposition': 'attachment; filename="actividades.json"'
+            }
+          });
+        } else {
+          const header = "id,titulo,tipo,importancia,fecha,hora_inicio,hora_fin,ubicacion,completada\n";
+          const rows = tasks.map(t => `"${t.id}","${t.title}","${t.type}","${t.importance}","${t.due_date || ''}","${t.start_time || ''}","${t.end_time || ''}","${t.location || ''}","${t.completed ? 'si' : 'no'}"`).join("\n");
+          return new Response(header + rows, {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/csv; charset=utf-8',
+              'Content-Disposition': 'attachment; filename="actividades.csv"'
+            }
+          });
+        }
+      }
+
+      // POST /api/tasks/batch-complete
+      if (urlStr.includes('/api/tasks/batch-complete') && method === 'POST') {
+        const body = JSON.parse(options.body || '{}');
+        const ids = new Set((body.ids || []).map(String));
+        const updated = [];
+        tasks.forEach(t => {
+          if (ids.has(String(t.id))) {
+            t.completed = body.completed ?? true;
+            t.completed_at = t.completed ? new Date().toISOString() : null;
+            updated.push(t);
+          }
+        });
+        saveStoredTasks(tasks);
+        return new Response(JSON.stringify({ updated, kpis: calculateKpis(tasks) }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // POST /api/tasks/batch-delete
+      if (urlStr.includes('/api/tasks/batch-delete') && method === 'POST') {
+        const body = JSON.parse(options.body || '{}');
+        const ids = new Set((body.ids || []).map(String));
+        tasks = tasks.filter(t => !ids.has(String(t.id)));
+        saveStoredTasks(tasks);
+        return new Response(JSON.stringify({ deleted_count: ids.size, kpis: calculateKpis(tasks) }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
+        });
+      }
+
+      // POST /api/tasks/:id/toggle (Marcar paloma ✓)
+      const toggleMatch = urlStr.match(/\/api\/tasks\/([^\/\?]+)\/toggle/);
+      if (toggleMatch && method === 'POST') {
+        const id = decodeURIComponent(toggleMatch[1]);
+        const idx = tasks.findIndex(t => String(t.id) === String(id));
+        if (idx !== -1) {
+          tasks[idx].completed = !tasks[idx].completed;
+          tasks[idx].completed_at = tasks[idx].completed ? new Date().toISOString() : null;
+          saveStoredTasks(tasks);
+          return new Response(JSON.stringify({
+            message: "Estado actualizado",
+            item: tasks[idx],
+            kpis: calculateKpis(tasks)
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
       }
 
       // POST /api/tasks/bulk-preview
       if (urlStr.includes('/api/tasks/bulk-preview') && method === 'POST') {
         const body = JSON.parse(options.body || '{}');
         const raw = body.content || '';
-        const lines = raw.split('\n').filter(l => l.trim().length > 0);
+        const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
         const parsed = lines.map((line, idx) => {
           const parts = line.split('|').map(p => p.trim());
           return {
             valid: true,
-            title: parts[0] || `Tarea ${idx+1}`,
+            title: parts[0] || `Actividad ${idx+1}`,
             type: parts[1] || 'actividad',
             importance: parts[2] || 'media',
             due_date: parts[3] || '',
@@ -1658,83 +1819,179 @@ dialog.modal::backdrop {
       // POST /api/tasks/bulk-create
       if (urlStr.includes('/api/tasks/bulk-create') && method === 'POST') {
         const body = JSON.parse(options.body || '{}');
-        const toAdd = (body.tasks || []).map((t, i) => ({
-          ...t,
-          id: Date.now() + i,
-          completed: false,
-          created_at: new Date().toISOString()
-        }));
-        const newItems = [...items, ...toAdd];
-        saveStored(newItems);
-        return new Response(JSON.stringify({ created_count: toAdd.length }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' }
+        const toAdd = (body.tasks || []).map((t, i) => {
+          const dDate = t.due_date || '';
+          return {
+            ...t,
+            id: String(Date.now() + i),
+            completed: false,
+            completed_at: null,
+            created_at: new Date().toISOString(),
+            date_bucket: calculateBucket(dDate),
+            calendar_sync: { status: "not_synced", auto_sync: false }
+          };
+        });
+        tasks = [...toAdd, ...tasks];
+        saveStoredTasks(tasks);
+        return new Response(JSON.stringify({ created_count: toAdd.length, items: toAdd }), {
+          status: 200, headers: { 'Content-Type': 'application/json' }
         });
       }
 
-      // POST /api/tasks
+      // POST /api/tasks (Crear nueva tarea)
       if (method === 'POST') {
         const body = JSON.parse(options.body || '{}');
+        const dDate = body.due_date || '';
         const newTask = {
           ...body,
-          id: Date.now(),
+          id: String(Date.now()),
           completed: false,
-          created_at: new Date().toISOString()
+          completed_at: null,
+          created_at: new Date().toISOString(),
+          date_bucket: calculateBucket(dDate),
+          calendar_sync: { status: "not_synced", auto_sync: Boolean(body.auto_sync) }
         };
-        items.unshift(newTask);
-        saveStored(items);
+        tasks.unshift(newTask);
+        saveStoredTasks(tasks);
         return new Response(JSON.stringify(newTask), {
-          status: 201,
-          headers: { 'Content-Type': 'application/json' }
+          status: 201, headers: { 'Content-Type': 'application/json' }
         });
       }
 
-      // PATCH /api/tasks/:id/complete
-      const completeMatch = urlStr.match(/\/api\/tasks\/(\d+)\/complete/);
-      if (completeMatch && method === 'PATCH') {
-        const id = parseInt(completeMatch[1], 10);
+      // PATCH /api/tasks/:id (Editar tarea)
+      const patchMatch = urlStr.match(/\/api\/tasks\/([^\/\?]+)/);
+      if (patchMatch && method === 'PATCH') {
+        const id = decodeURIComponent(patchMatch[1]);
         const body = JSON.parse(options.body || '{}');
-        const idx = items.findIndex(t => t.id === id);
+        const idx = tasks.findIndex(t => String(t.id) === String(id));
         if (idx !== -1) {
-          items[idx].completed = body.completed ?? !items[idx].completed;
-          items[idx].completed_at = items[idx].completed ? new Date().toISOString() : null;
-          saveStored(items);
-          return new Response(JSON.stringify(items[idx]), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
+          tasks[idx] = { ...tasks[idx], ...body };
+          if (body.due_date !== undefined) {
+            tasks[idx].date_bucket = calculateBucket(body.due_date);
+          }
+          saveStoredTasks(tasks);
+          return new Response(JSON.stringify(tasks[idx]), {
+            status: 200, headers: { 'Content-Type': 'application/json' }
           });
         }
       }
 
       // DELETE /api/tasks/:id
-      const deleteMatch = urlStr.match(/\/api\/tasks\/(\d+)/);
-      if (deleteMatch && method === 'DELETE') {
-        const id = parseInt(deleteMatch[1], 10);
-        const filtered = items.filter(t => t.id !== id);
-        saveStored(filtered);
+      const delMatch = urlStr.match(/\/api\/tasks\/([^\/\?]+)/);
+      if (delMatch && method === 'DELETE') {
+        const id = decodeURIComponent(delMatch[1]);
+        tasks = tasks.filter(t => String(t.id) !== String(id));
+        saveStoredTasks(tasks);
         return new Response(JSON.stringify({ success: true }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' }
+          status: 200, headers: { 'Content-Type': 'application/json' }
         });
       }
 
-      // GET /api/tasks
+      // GET /api/tasks (Lista con filtros)
       if (method === 'GET') {
-        return new Response(JSON.stringify(items), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' }
+        let filtered = [...tasks];
+        const searchParams = new URL(urlStr, window.location.origin).searchParams;
+        const q = (searchParams.get('q') || '').toLowerCase().trim();
+        const status = searchParams.get('status') || 'all';
+        const type = searchParams.get('type');
+        const importance = searchParams.get('importance');
+        const date_bucket = searchParams.get('date_bucket');
+
+        if (status === 'pending') filtered = filtered.filter(t => !t.completed);
+        if (status === 'completed') filtered = filtered.filter(t => t.completed);
+        if (type) filtered = filtered.filter(t => t.type === type);
+        if (importance) filtered = filtered.filter(t => t.importance === importance);
+        if (date_bucket) filtered = filtered.filter(t => t.date_bucket === date_bucket);
+        if (q) {
+          filtered = filtered.filter(t =>
+            (t.title && t.title.toLowerCase().includes(q)) ||
+            (t.description && t.description.toLowerCase().includes(q)) ||
+            (t.location && t.location.toLowerCase().includes(q))
+          );
+        }
+
+        const impRank = { critica: 4, alta: 3, media: 2, baja: 1 };
+        filtered.sort((a, b) => {
+          const rankDiff = (impRank[b.importance] || 0) - (impRank[a.importance] || 0);
+          if (rankDiff !== 0) return rankDiff;
+          if (!a.due_date) return 1;
+          if (!b.due_date) return -1;
+          return a.due_date.localeCompare(b.due_date);
         });
+
+        return new Response(JSON.stringify({
+          items: filtered,
+          total: filtered.length,
+          kpis: calculateKpis(tasks)
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
     }
 
-    // Handle /api/calendar
-    if (urlStr.startsWith('/api/calendar')) {
-      const items = getStored();
-      if (urlStr.includes('/sync-all')) {
-        return new Response(JSON.stringify({ synced: items.length, errors: [] }), {
+    // ==========================================
+    // Rutas de Google Calendar /api/calendar
+    // ==========================================
+    if (urlStr.includes('/api/calendar')) {
+      const tasks = getStoredTasks();
+
+      // GET /api/calendar/status
+      if (urlStr.includes('/api/calendar/status')) {
+        return new Response(JSON.stringify({
+          mode: "fallback",
+          connected: false,
+          message: "Modo Exportación Rápida activo: agrega eventos a Google Calendar en 1 clic o descarga archivos .ics."
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+
+      // GET /api/calendar/deeplink/:id
+      const dlMatch = urlStr.match(/\/api\/calendar\/deeplink\/([^\/\?]+)/);
+      if (dlMatch) {
+        const id = decodeURIComponent(dlMatch[1]);
+        const task = tasks.find(t => String(t.id) === String(id));
+        if (task) {
+          return new Response(JSON.stringify({
+            url: createGoogleCalendarUrl(task),
+            message: "Enlace generado"
+          }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      }
+
+      // POST o GET /api/calendar/ics/batch o all
+      if (urlStr.includes('/api/calendar/ics/batch') || urlStr.includes('/api/calendar/ics/all') || urlStr.includes('batch')) {
+        const ics = createIcsString(tasks);
+        return new Response(ics, {
           status: 200,
-          headers: { 'Content-Type': 'application/json' }
+          headers: {
+            'Content-Type': 'text/calendar; charset=utf-8',
+            'Content-Disposition': 'attachment; filename="calendario_actividades.ics"'
+          }
         });
+      }
+
+      // GET /api/calendar/ics/:id
+      const icsMatch = urlStr.match(/\/api\/calendar\/ics\/([^\/\?]+)/);
+      if (icsMatch) {
+        const id = decodeURIComponent(icsMatch[1]);
+        const task = tasks.find(t => String(t.id) === String(id));
+        if (task) {
+          return new Response(createIcsString(task), {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/calendar; charset=utf-8',
+              'Content-Disposition': `attachment; filename="evento_${id}.ics"`
+            }
+          });
+        }
+      }
+
+      // POST /api/calendar/sync/batch o /api/calendar/sync/:id
+      if (urlStr.includes('/sync')) {
+        return new Response(JSON.stringify({
+          mode: "fallback",
+          dated_count: tasks.filter(t => t.due_date).length,
+          synced: tasks.length,
+          errors: [],
+          message: "Modo exportación rápida activo."
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
     }
 
